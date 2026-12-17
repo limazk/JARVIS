@@ -3,6 +3,7 @@ import platform
 
 from memory.memory import remember_fact
 from tools.apps import _resolve_versioned_path, _strip_possessive, open_application
+from tools.base import ToolResult
 from tools.browser import KNOWN_WEBSITES
 
 
@@ -26,14 +27,21 @@ def test_abrir_no_linux_procura_binario_e_nao_finge_sucesso(monkeypatch):
     assert "não está instalado" in result.message.lower() or "não consegui" in result.message.lower()
 
 
-def test_resolucao_via_memoria_de_longo_prazo():
-    # Seção 29 do spec: "lembra que meu editor é o VS Code" -> depois
-    # "abre meu editor" deve entender que é o VS Code.
+def test_resolucao_via_memoria_de_longo_prazo(monkeypatch):
+    # Testes nunca devem abrir aplicações reais (especialmente o VS Code).
+    # Simulamos a plataforma, mas exercitamos a resolução de apelidos/memória.
+    launches = []
+
+    def fake_launch(target, app_name):
+        launches.append((target, app_name))
+        return ToolResult(True, f"Abrindo {app_name} (simulado).")
+
+    monkeypatch.setattr("tools.apps._launch", fake_launch)
     remember_fact(fact="meu editor é o VS Code")
     result = open_application(app_name="meu editor")
-    # Fora do Windows a abertura em si falha, mas a MENSAGEM deve mostrar
-    # que ele resolveu para "vs code" (não para o erro genérico de app desconhecido).
-    assert "vs code" in result.message.lower() or result.success is True
+    assert result.success
+    assert len(launches) == 1
+    assert launches[0][1].lower() in {"vs code", "vscode", "visual studio code"}
 
 
 def test_strip_possessive():
@@ -42,17 +50,18 @@ def test_strip_possessive():
     assert _strip_possessive("github") is None  # sem possessivo -> None
 
 
-def test_abre_meu_github_resolve_como_site_conhecido():
-    # Bug conhecido corrigido: "abre meu github" (com possessivo) deve
-    # resolver pro mesmo lugar que "abre o github" — sem precisar que o
-    # usuário primeiro "ensine" isso via memória.
+def test_abre_meu_github_resolve_como_site_conhecido(monkeypatch):
+    # Não inicie navegador nem editor durante a suíte de testes.
+    calls = []
+
+    def fake_open_website(site, **kwargs):
+        calls.append(site)
+        return ToolResult(True, f"Abrindo {site} (simulado).")
+
+    monkeypatch.setattr("tools.browser.open_website", fake_open_website)
     result = open_application(app_name="meu github")
-    if platform.system() != "Windows":
-        # Fora do Windows, o que importa é que ele tentou abrir o site (não
-        # caiu no erro genérico de "não encontrei o programa").
-        assert "não encontrei" not in result.message.lower()
-    else:
-        assert result.success is True
+    assert result.success
+    assert calls == ["github"]
 
 
 def test_resolve_versioned_path_sem_pasta_de_versao_retorna_original(tmp_path):
