@@ -41,3 +41,9 @@ Thumbs.db
 # Temporários
 *.tmp
 *.temp
+
+.venv-online/
+__pycache__/
+*.pyc
+.env
+*.db
