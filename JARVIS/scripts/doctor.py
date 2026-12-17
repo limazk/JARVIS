@@ -121,9 +121,24 @@ def run_doctor() -> int:
         _line(False, "ROTINA API", str(exc))
     systemd_ok, systemd_detail = _systemd_status()
     _line(systemd_ok, "systemd service", systemd_detail)
-    writable = os.access(settings.log_path.parent, os.W_OK) and os.access(settings.db_path.parent, os.W_OK)
-    _line(writable, "permissions", "pastas de logs e database")
-    return 0 if state == OllamaHealth.MODEL_READY and writable else 1
+    # Pastas de runtime são criadas sob demanda. Ausência de uma pasta
+    # ainda não criada não significa que o usuário não tem permissão.
+    def writable_runtime_dir(directory: Path) -> tuple[bool, str]:
+        if directory.is_dir():
+            return os.access(directory, os.W_OK | os.X_OK), str(directory)
+        if directory.exists():
+            return False, f"{directory} existe, mas não é um diretório"
+        ancestor = directory
+        while not ancestor.exists() and ancestor != ancestor.parent:
+            ancestor = ancestor.parent
+        allowed = ancestor.is_dir() and os.access(ancestor, os.W_OK | os.X_OK)
+        return allowed, f"{directory} ainda não existe (diretório pai: {ancestor})"
+
+    log_ok, log_detail = writable_runtime_dir(settings.log_path.parent)
+    db_ok, db_detail = writable_runtime_dir(settings.db_path.parent)
+    _line(log_ok, "Logs directory", log_detail)
+    _line(db_ok, "Database directory", db_detail)
+    return 0 if state == OllamaHealth.MODEL_READY and log_ok and db_ok else 1
 
 
 if __name__ == "__main__":
