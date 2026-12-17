@@ -110,3 +110,10 @@ class Attachment(Owned, Base):
     __tablename__ = 'attachments'
     name = mapped_column(String(200), nullable=False)
     content = mapped_column(Text, nullable=False)
+
+class Usage(Owned, Base):
+    __tablename__ = 'usage_records'
+    model = mapped_column(String(100), nullable=False)
+    input_tokens = mapped_column(Integer, nullable=False)
+    output_tokens = mapped_column(Integer, nullable=False)
+    estimated_usd = mapped_column(Float, nullable=True)

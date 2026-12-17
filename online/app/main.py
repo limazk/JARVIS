@@ -195,9 +195,13 @@ def chat(cid: str,body: ChatIn,request: Request,uid=Depends(user),db=Depends(dat
     rid=reply.id
     async def generate():
         content=''
+        usage=None
         state='cancelled'
         try:
             async for chunk in provider.stream_reply(body.model,context,1024):
+                if isinstance(chunk,dict):
+                    usage=chunk.get('usage')
+                    continue
                 if await request.is_disconnected(): break
                 content+=chunk
                 yield 'data: '+json.dumps({'delta':chunk})+'\n\n'
@@ -211,7 +215,13 @@ def chat(cid: str,body: ChatIn,request: Request,uid=Depends(user),db=Depends(dat
             with Session() as s:
                 m=s.get(Message,rid)
                 if m:
-                    m.content=content; m.state=state; s.commit()
+                    m.content=content; m.state=state
+                    if usage:
+                        from .db import Usage
+                        from .config import price
+                        s.add(Usage(user_id=uid,model=body.model,input_tokens=usage['input'],
+                            output_tokens=usage['output'],estimated_usd=price(body.model,usage['input'],usage['output'])))
+                    s.commit()
     return StreamingResponse(generate(),media_type='text/event-stream',headers={'X-Accel-Buffering':'no'})
 
 @app.post('/api/projects')
@@ -427,3 +437,10 @@ def attach(body: AttachmentIn,uid=Depends(user),db=Depends(database)):
 def delete_attachment(aid: str,uid=Depends(user),db=Depends(database)):
     from .db import Attachment
     db.delete(owned(db,Attachment,aid,uid)); db.commit(); return {'ok':True}
+
+
+@app.get('/api/usage')
+def usage_report(uid=Depends(user),db=Depends(database)):
+    from .db import Usage
+    return [{'model':r.model,'input_tokens':r.input_tokens,'output_tokens':r.output_tokens,
+             'estimated_usd':r.estimated_usd} for r in db.query(Usage).filter_by(user_id=uid).order_by(Usage.created.desc()).limit(100)]
