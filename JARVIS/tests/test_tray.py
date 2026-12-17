@@ -2,12 +2,9 @@
 Testes do ícone na bandeja do Windows (interface/tray.py) — parte de
 "usar o Jarvis só como .exe, feito um app de verdade".
 
-`pystray` não está disponível neste sandbox de testes (sem acesso ao
-índice do PyPI) — o caminho "sem pystray instalado" já é coberto de
-graça por isso (nada precisa ser injetado); o caminho "com pystray"
-injeta um módulo fake mínimo em sys.modules, no mesmo padrão usado
-pelas outras libs opcionais deste projeto (ver test_spotify.py,
-test_wake_word.py).
+O resultado dos testes não pode depender de o ambiente ter `pystray`
+instalado. A ausência e a presença da dependência são simuladas, sem
+abrir nenhum ícone real na bandeja.
 """
 from __future__ import annotations
 
@@ -17,8 +14,10 @@ import types
 from interface.tray import TrayIcon
 
 
-def test_start_sem_pystray_instalado_retorna_false():
-    sys.modules.pop("pystray", None)  # garante que não sobrou de outro teste
+def test_start_sem_pystray_instalado_retorna_false(monkeypatch):
+    # sys.modules.pop() não simula ausência: se instalado, Python importa de novo.
+    # None em sys.modules bloqueia o import inclusive quando pystray está instalado.
+    monkeypatch.setitem(sys.modules, "pystray", None)
 
     tray = TrayIcon(on_open=lambda: None, on_quit=lambda: None)
 
