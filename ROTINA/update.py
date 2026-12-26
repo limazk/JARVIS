@@ -11,7 +11,7 @@ EXPECTED_REMOTE = "https://github.com/limazk/JARVIS"
 
 
 def git(*args, timeout=20):
-    return subprocess.run(["git", "-C", str(ROOT), *args],
+    return subprocess.run(["git", "-c", "core.fileMode=false", "-C", str(ROOT), *args],
                           capture_output=True, text=True, timeout=timeout)
 
 
