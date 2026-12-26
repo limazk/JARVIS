@@ -9,6 +9,7 @@ STTProvider explicitamente processe o clipe (voice/speech_to_text.py).
 from __future__ import annotations
 
 import logging
+import os
 import time
 from dataclasses import dataclass
 from typing import Callable, Optional
@@ -130,7 +131,17 @@ class MicrophoneListener:
                 # exemplo), o limiar fica alto demais e fala normal depois
                 # passa a ser ignorada como se fosse silêncio — um dos jeitos
                 # do microfone "parecer que não reconhece" sem erro nenhum.
-                self._recognizer.adjust_for_ambient_noise(source, duration=1.0)
+                # Valores configuráveis, mantendo a calibração antiga como padrão.
+                energy = os.getenv("STT_ENERGY_THRESHOLD", "").strip()
+                dynamic = os.getenv("STT_DYNAMIC_ENERGY", "").strip().lower()
+                calibration = os.getenv("STT_CALIBRATE_SECONDS", "").strip()
+                if energy:
+                    self._recognizer.energy_threshold = max(1.0, float(energy))
+                if dynamic:
+                    self._recognizer.dynamic_energy_threshold = dynamic in {"1", "true", "yes", "on"}
+                seconds = max(0.0, float(calibration)) if calibration else 1.0
+                if seconds > 0:
+                    self._recognizer.adjust_for_ambient_noise(source, duration=seconds)
             return True
         except Exception as exc:
             logger.error("Não consegui inicializar o microfone (%s). Voz de entrada desabilitada por agora.", exc)
@@ -150,7 +161,12 @@ class MicrophoneListener:
         """
         return self.listen_once_detailed(phrase_time_limit).text
 
-    def listen_once_detailed(self, phrase_time_limit: Optional[float] = None) -> ListenOutcome:
+    def listen_once_detailed(
+        self,
+        phrase_time_limit: Optional[float] = None,
+        *,
+        listen_timeout: Optional[float] = None,
+    ) -> ListenOutcome:
         """
         Igual a `listen_once`, mas devolve também o MOTIVO de não ter
         devolvido texto — essencial pra interface conseguir dizer pro
@@ -178,7 +194,7 @@ class MicrophoneListener:
                 with self._microphone as source:
                     audio = self._recognizer.listen(
                         source,
-                        timeout=float(settings.stt_listen_timeout),
+                        timeout=float(settings.stt_listen_timeout if listen_timeout is None else listen_timeout),
                         phrase_time_limit=phrase_time_limit,
                     )
             except sr.WaitTimeoutError:
