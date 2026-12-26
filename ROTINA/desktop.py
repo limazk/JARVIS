@@ -78,10 +78,16 @@ def main():
             process.terminate()
         raise SystemExit("Falta pywebview. Instale com ./install_linux.sh")
     try:
+        # Tela de entrada renderizada diretamente no desktop: não depende
+        # de qual instância do servidor local atende à porta.
+        welcome = (HERE / "welcome.html").read_text(encoding="utf-8")
+        welcome = welcome.replace(
+            "ROTINA_DESTINATION_URL", f"http://{HOST}:{port}/?desktop_enter=1"
+        )
         webview.create_window(
-            "ROTINA — Desktop", f"http://{HOST}:{port}",
+            "ROTINA — Desktop", html=welcome,
             width=1440, height=900, min_size=(900, 620),
-            background_color="#0a0a0b", text_select=True,
+            background_color="#020203", text_select=True,
         )
         webview.start(debug=False)
     finally:
