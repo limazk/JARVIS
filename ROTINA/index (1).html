@@ -143,9 +143,69 @@ footer{margin-top:40px;display:flex;justify-content:space-between;font-size:11px
  .g4,.g3,.g5{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.hero{grid-template-columns:1fr;grid-template-rows:280px 200px 200px 170px}.hero .p0,.hero .p3{grid-column:auto}
  .topbar{flex-wrap:wrap}.cmd{order:3;max-width:none;flex-basis:100%}}
 @media(max-width:520px){.g4,.g3,.g5{grid-template-columns:1fr}.week{gap:4px}.day b{font-size:17px}}
+
+/* ROTINA / entrada all-black com geometria viva */
+.rt-entry{position:fixed;inset:0;z-index:2000;background:#030304;color:#f3f3f3;display:grid;place-items:center;overflow:hidden;isolation:isolate;transition:opacity .55s ease,visibility .55s ease}
+.rt-entry.rt-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.rt-entry:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:68px 68px;mask-image:radial-gradient(ellipse at 50% 50%,#0007,transparent 75%);pointer-events:none}
+.rt-entry:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 160px 85px #000;pointer-events:none}
+.rt-orbit{position:absolute;width:min(78vw,740px);aspect-ratio:1;border-radius:50%;border:1px solid #ffffff14;animation:rt-spin 48s linear infinite;pointer-events:none}
+.rt-orbit:before,.rt-orbit:after{content:"";position:absolute;inset:7%;border-radius:50%;border:1px dashed #ffffff16}
+.rt-orbit:after{inset:21%;border-style:solid;border-color:#ffffff0d}
+.rt-orbit-b{width:min(94vw,940px);animation-direction:reverse;animation-duration:68s;transform:rotateX(65deg);border-color:#ffffff0b}
+.rt-drawing{position:absolute;width:min(104vw,1100px);height:auto;opacity:.48;pointer-events:none;animation:rt-float 15s ease-in-out infinite}
+.rt-drawing path{stroke:#d1d1d1;stroke-width:.8;fill:none;stroke-dasharray:5 17;animation:rt-dash 38s linear infinite}
+.rt-drawing .rt-strong{stroke:#fafafa;stroke-width:1;stroke-dasharray:900;stroke-dashoffset:900;animation:rt-trace 8s ease-in-out infinite alternate}
+.rt-entry-content{position:relative;z-index:2;text-align:center;padding:28px;width:min(92vw,640px)}
+.rt-mark{height:100px;display:grid;place-items:center;margin-bottom:24px}
+.rt-mark svg{height:94px;overflow:visible;filter:drop-shadow(0 0 16px #ffffff30)}
+.rt-mark path{fill:none;stroke:#eeeeee;stroke-width:8;stroke-linecap:round;stroke-dasharray:350;stroke-dashoffset:350;animation:rt-mark 3.5s ease forwards}
+.rt-entry-kicker{font:600 10px 'Inter',sans-serif;letter-spacing:5px;text-transform:uppercase;color:#777;margin-bottom:15px}
+.rt-entry-title{font:400 clamp(64px,12vw,112px) 'Anton',sans-serif;letter-spacing:10px;line-height:1;color:#f4f4f4}
+.rt-entry-desc{font:400 13px 'Inter',sans-serif;letter-spacing:1.5px;color:#8c8c90;margin:23px 0 36px}
+.rt-enter-btn{font:700 12px 'Inter',sans-serif;letter-spacing:2px;text-transform:uppercase;background:#f5f5f5;color:#090909;border:1px solid #fff;border-radius:5px;cursor:pointer;padding:19px 38px;min-width:235px;transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+.rt-enter-btn:hover,.rt-enter-btn:focus-visible{background:#0b0b0c;color:#fff;box-shadow:0 0 0 1px #ffffff80,0 0 36px #ffffff24;transform:translateY(-2px)}
+.rt-entry-footer{position:absolute;bottom:33px;left:0;width:100%;text-align:center;color:#555;font:10px 'Space Mono',monospace;letter-spacing:2px;z-index:2}
+@keyframes rt-spin{to{transform:rotate(360deg)}}
+@keyframes rt-float{0%,100%{transform:translateY(10px) rotate(-4deg)}50%{transform:translateY(-20px) rotate(4deg)}}
+@keyframes rt-dash{to{stroke-dashoffset:-500}}
+@keyframes rt-trace{to{stroke-dashoffset:0}}
+@keyframes rt-mark{to{stroke-dashoffset:0}}
+@media(max-width:650px){.rt-entry-title{letter-spacing:5px}.rt-entry-desc{font-size:11px;line-height:1.8}.rt-mark{height:78px}.rt-mark svg{height:72px}.rt-orbit{width:130vw}}
+@media(prefers-reduced-motion:reduce){.rt-entry *,.rt-entry:before,.rt-entry:after{animation:none!important;transition:none!important}.rt-mark path{stroke-dashoffset:0}.rt-drawing .rt-strong{stroke-dashoffset:0}}
+
 </style>
 </head>
 <body>
+
+<div class="rt-entry" id="rtEntry" role="region" aria-label="Boas-vindas ao ROTINA">
+  <div class="rt-orbit" aria-hidden="true"></div><div class="rt-orbit rt-orbit-b" aria-hidden="true"></div>
+  <svg class="rt-drawing" viewBox="0 0 1100 740" aria-hidden="true">
+    <path d="M0 370 Q275 70 550 370 T1100 370 M0 440 Q275 120 550 440 T1100 440 M0 300 Q275 650 550 300 T1100 300"/>
+    <path d="M110 0 C300 150 230 530 530 740 M990 0 C800 150 870 530 570 740"/>
+    <path class="rt-strong" d="M55 540 C320 140 510 620 790 245 S1080 145 1100 165"/>
+    <circle cx="550" cy="370" r="245" fill="none" stroke="#ffffff17" stroke-width="1"/>
+    <circle cx="550" cy="370" r="305" fill="none" stroke="#ffffff12" stroke-width="1" stroke-dasharray="4 11"/>
+  </svg>
+  <div class="rt-entry-content">
+    <div class="rt-mark" aria-hidden="true"><svg viewBox="0 0 180 100"><path d="M90 50 C70 14 23 14 23 50 C23 87 69 84 90 50 C111 16 157 13 157 50 C157 86 111 87 90 50"/></svg></div>
+    <div class="rt-entry-kicker">Sistema pessoal de gestão</div>
+    <div class="rt-entry-title">ROTINA</div>
+    <div class="rt-entry-desc">PLANEJAMENTO &nbsp;·&nbsp; EXECUÇÃO &nbsp;·&nbsp; EVOLUÇÃO</div>
+    <button class="rt-enter-btn" id="rtEnter" type="button">Entrar no sistema &nbsp; ↗</button>
+  </div>
+  <div class="rt-entry-footer">DISCIPLINA // CONSTRUÇÃO // PROGRESSO</div>
+</div>
+<script>
+(function(){
+  const entry=document.getElementById('rtEntry');
+  const btn=document.getElementById('rtEnter');
+  function enter(){entry.classList.add('rt-hidden');window.setTimeout(()=>entry.remove(),650)}
+  btn.addEventListener('click',enter);
+  entry.addEventListener('keydown',e=>{if(e.key==='Escape')enter()});
+})();
+</script>
+
 <div class="app">
 <aside>
   <div class="logo" id="logo">Lima<b></b></div>
