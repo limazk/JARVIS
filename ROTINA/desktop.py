@@ -82,7 +82,7 @@ def main():
         # de qual instância do servidor local atende à porta.
         welcome = (HERE / "welcome.html").read_text(encoding="utf-8")
         welcome = welcome.replace(
-            "ROTINA_DESTINATION_URL", f"http://{HOST}:{port}/?desktop_enter=1"
+            "ROTINA_LOGIN_URL", f"http://{HOST}:{port}/login"
         )
         webview.create_window(
             "ROTINA — Desktop", html=welcome,
