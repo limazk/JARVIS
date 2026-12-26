@@ -89,7 +89,7 @@ def main():
             width=1440, height=900, min_size=(900, 620),
             background_color="#020203", text_select=True,
         )
-        webview.start(debug=False)
+        webview.start(gui="qt", debug=False)
     finally:
         # Não encerrar o serviço systemd existente, apenas o servidor iniciado aqui.
         if process and process.poll() is None:
