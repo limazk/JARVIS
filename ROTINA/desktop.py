@@ -67,10 +67,9 @@ def is_free(port):
 
 
 def main():
-    # Se ROTINA já estiver rodando, preservar o serviço e não atualizar código em uso.
-    running = is_rotina(PREFERRED_PORT) or is_rotina(8766)
-    if not running:
-        check_updates()
+    # Atualizar arquivos antes de abrir a janela, sem encerrar um serviço já ativo.
+    # Serviços existentes passam a usar o novo backend após seu próximo reinício.
+    check_updates()
     port, process = start_server()
     try:
         import webview
