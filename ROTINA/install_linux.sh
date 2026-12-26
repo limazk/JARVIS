@@ -27,7 +27,16 @@ Exec=$BIN_DIR/rotina-desktop
 Terminal=false
 Categories=Office;Utility;
 StartupNotify=true
+Icon=$DIR/rotina-icon.svg
 EOF
+
+# Atalho clicável na área de trabalho, quando a pasta existir.
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+if [[ -n "$DESKTOP_DIR" && -d "$DESKTOP_DIR" ]]; then
+  cp "$APP_DIR/rotina.desktop" "$DESKTOP_DIR/ROTINA.desktop"
+  chmod +x "$DESKTOP_DIR/ROTINA.desktop"
+  echo "Atalho criado em: $DESKTOP_DIR/ROTINA.desktop"
+fi
 
 echo "ROTINA instalado. Abra 'ROTINA' pelo menu de aplicativos."
 echo "Atualização automática: consulta a branch main ao abrir, apenas em checkout Git limpo."
