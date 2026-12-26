@@ -101,6 +101,14 @@ class Settings:
     # Vazia ("") = o Jarvis monta a frase sozinho a partir de USER_TITLE.
     wake_greeting: str = field(default_factory=lambda: _str("WAKE_GREETING", ""))
     allow_critical_actions: bool = field(default_factory=lambda: _bool("ALLOW_CRITICAL_ACTIONS", False))
+    # Conversa sem repetir a palavra de ativação. Opt-in para não captar
+    # comandos espontâneos de outras pessoas após uma resposta.
+    voice_followup_enabled: bool = field(default_factory=lambda: _bool("VOICE_FOLLOWUP_ENABLED", False))
+    voice_followup_turns: int = field(default_factory=lambda: _int("VOICE_FOLLOWUP_TURNS", 2))
+    voice_followup_timeout: float = field(default_factory=lambda: _float("VOICE_FOLLOWUP_TIMEOUT", 5.0))
+    # Interrupção durante a reprodução, exigindo "Jarvis, pare".
+    voice_barge_in_enabled: bool = field(default_factory=lambda: _bool("VOICE_BARGE_IN_ENABLED", False))
+
 
     # Narração opcional apenas para consultas não determinísticas (pode gastar 1 chamada extra).
     natural_tool_responses: bool = field(default_factory=lambda: _bool("NATURAL_TOOL_RESPONSES", False))
