@@ -22,6 +22,16 @@ h1{font-size:clamp(64px,11vw,115px);letter-spacing:.13em;font-weight:700;margin:
 footer{position:absolute;bottom:28px;left:0;width:100%;text-align:center;font-size:10px;letter-spacing:2px;color:#5f5f5f}
 @keyframes spin{to{rotate:360deg}}@keyframes dash{to{stroke-dashoffset:-500}}@keyframes trace{to{stroke-dashoffset:0}}@keyframes trace-in{to{stroke-dashoffset:0}}@keyframes float{0%,100%{transform:translateY(8px) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.symbol path{stroke-dashoffset:0}.draw path.trace{stroke-dashoffset:0}}
+
+.auth{display:none;width:min(360px,90vw);margin:30px auto 0;flex-direction:column;gap:12px;align-items:stretch;animation:appear .45s ease both}
+.auth.visible{display:flex}.auth label{text-align:left;color:#aaa;font-size:10px;letter-spacing:2px;font-weight:700}
+.auth input{background:#080809;border:1px solid #646464;color:#fff;padding:15px 16px;border-radius:5px;font:16px system-ui,sans-serif;outline:none;width:100%;transition:border-color .2s,box-shadow .2s}
+.auth input:focus{border-color:#fafafa;box-shadow:0 0 0 3px #ffffff1b}
+.auth .enter{width:100%;min-width:0}.auth .back{color:#888;background:none;border:0;cursor:pointer;font-size:12px;letter-spacing:1px;padding:12px}
+.auth .back:hover{color:#fff}
+.content.login-active #enter{display:none}
+.content.login-active .subtitle{color:#d0d0d0}
+@keyframes appear{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 </style></head>
 <body><div class="entry">
 <div class="grid" aria-hidden="true"></div>
@@ -36,11 +46,27 @@ footer{position:absolute;bottom:28px;left:0;width:100%;text-align:center;font-si
 <div class="eyebrow">Seu sistema pessoal de gestão</div>
 <h1>ROTINA</h1>
 <div class="subtitle">PLANEJAMENTO · EXECUÇÃO · EVOLUÇÃO</div>
-<button class="enter" id="enter" autofocus>ENTRAR NO SISTEMA&nbsp;&nbsp;↗</button>
+<button class="enter" id="enter" type="button" autofocus>ENTRAR NO SISTEMA&nbsp;&nbsp;↗</button>
+<form class="auth" id="auth" method="post" action="ROTINA_LOGIN_URL">
+<label for="pw">SENHA DE ACESSO</label>
+<input id="pw" type="password" name="pw" placeholder="Digite sua senha" required autocomplete="current-password">
+<button class="enter" type="submit">DESBLOQUEAR ROTINA &nbsp;↗</button>
+<button class="back" id="back" type="button">← Voltar</button>
+</form>
 </div><footer>DISCIPLINA // CONSTRUÇÃO // PROGRESSO</footer>
 </div>
 <script>
+const content=document.querySelector('.content');
+const form=document.getElementById('auth');
+const input=document.getElementById('pw');
 document.getElementById('enter').addEventListener('click',function(){
-  window.location.replace('ROTINA_DESTINATION_URL');
+  content.classList.add('login-active');
+  form.classList.add('visible');
+  window.setTimeout(()=>input.focus(),150);
+});
+document.getElementById('back').addEventListener('click',function(){
+  form.classList.remove('visible');
+  content.classList.remove('login-active');
+  document.getElementById('enter').focus();
 });
 </script></body></html>
