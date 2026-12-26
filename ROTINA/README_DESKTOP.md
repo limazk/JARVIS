@@ -15,7 +15,7 @@ Em distribuições Debian/Kali, caso faltem bibliotecas gráficas: `sudo apt ins
 
 ## Atualizações automáticas
 
-Em instalações obtidas por `git clone https://github.com/limazk/JARVIS.git`, o launcher procura atualizações ao abrir, enquanto o servidor ROTINA não está em execução. O atualizador usa apenas `origin/main` oficial, valida a origem e executa **Git fast-forward**. Não atualiza branches de desenvolvimento nem repositórios com modificações rastreadas, e não usa `reset --hard`.
+Em instalações obtidas por `git clone https://github.com/limazk/JARVIS.git`, o launcher procura e aplica atualizações ao abrir, mesmo se um servidor ROTINA já estiver em execução. Nesse caso, o backend em memória só passa para a nova versão após reiniciar o serviço. O atualizador usa apenas `origin/main` oficial, valida a origem e executa **Git fast-forward**. Não atualiza branches de desenvolvimento nem repositórios com modificações rastreadas, e não usa `reset --hard`.
 
 Se houver um serviço systemd ativo, a janela se conecta ao serviço sem encerrá-lo. Para atualizar o servidor que roda no systemd, reinicie-o após uma atualização de código (não é feito automaticamente para não interromper sessões).
 
