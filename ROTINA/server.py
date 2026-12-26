@@ -74,24 +74,47 @@ def set_password():
 CFG = {}
 
 
-LOGIN_HTML = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>ROTINA // login</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik+Wet+Paint&family=Space+Mono&display=swap" rel="stylesheet">
-<style>body{background:#000;color:#fff;font-family:'Space Mono',monospace;min-height:100vh;display:grid;place-items:center;margin:0;padding:16px}
-form{border:3px solid #fff;padding:28px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px}
-h1{font-family:'Rubik Wet Paint';font-size:64px;margin:0;transform:rotate(-2deg);line-height:.9}
-input{background:#000;color:#fff;border:2px solid #fff;padding:12px;font:inherit}
-button{background:#fff;color:#000;border:2px solid #fff;font-family:Anton;letter-spacing:3px;font-size:20px;padding:10px;cursor:pointer}
-button:hover{background:#000;color:#fff}.e{color:#8a8a8a;font-size:13px;min-height:1em}</style></head>
-<body><form method="post" action="/login"><h1>roTiNa</h1>
-<input type="password" name="pw" placeholder="senha" autofocus required autocomplete="current-password">
-<button>entrar</button><div class="e">%ERR%</div></form></body></html>"""
+# O login e o primeiro acesso reutilizam a mesma identidade visual animada
+# da tela de abertura. A validação da senha continua no servidor local.
+def _auth_page(setup=False):
+    with open(os.path.join(BASE, "welcome.html"), "r", encoding="utf-8") as source:
+        page = source.read()
+    # Remover apenas o script de navegação da abertura; preservar animações CSS.
+    page = page.split("<script>", 1)[0] + "</body></html>"
+    begin = page.index('<button class="enter" id="enter"')
+    finish = page.index("</form>", begin) + len("</form>")
+    if setup:
+        form = (
+            '<form class="auth visible" method="post" action="/setup">'
+            '<label for="pw">CRIE SUA SENHA (MÍNIMO 8 CARACTERES)</label>'
+            '<input id="pw" type="password" name="pw" placeholder="Nova senha" autofocus '
+            'required minlength="8" autocomplete="new-password">'
+            '<label for="pw2">CONFIRME SUA SENHA</label>'
+            '<input id="pw2" type="password" name="pw2" placeholder="Repita a senha" '
+            'required minlength="8" autocomplete="new-password">'
+            '<button class="enter" type="submit">CRIAR SENHA &nbsp;↗</button>'
+            '<div class="auth-error" role="alert">%ERR%</div></form>'
+        )
+    else:
+        form = (
+            '<form class="auth visible" method="post" action="/login">'
+            '<label for="pw">SENHA DE ACESSO</label>'
+            '<input id="pw" type="password" name="pw" placeholder="Digite sua senha" '
+            'autofocus required autocomplete="current-password">'
+            '<button class="enter" type="submit">DESBLOQUEAR ROTINA &nbsp;↗</button>'
+            '<div class="auth-error" role="alert">%ERR%</div></form>'
+        )
+    page = page[:begin] + form + page[finish:]
+    page = page.replace(
+        "</style>",
+        ".auth-error{min-height:16px;color:#e6adad;font-size:12px;text-align:center}"
+        ".content .auth{display:flex}.content .subtitle{color:#d0d0d0}</style>"
+    )
+    return page
 
-SETUP_HTML = LOGIN_HTML.replace('<input type="password" name="pw" placeholder="senha" autofocus required autocomplete="current-password">',
-  '<div style="color:#8a8a8a;font-size:13px">Primeiro acesso: crie sua senha (mín. 8 caracteres)</div>'
-  '<input type="password" name="pw" placeholder="nova senha" autofocus required minlength="8" autocomplete="new-password">'
-  '<input type="password" name="pw2" placeholder="repita a senha" required minlength="8" autocomplete="new-password">'
-  ).replace('<form method="post" action="/login">', '<form method="post" action="/setup">').replace(">entrar<", ">criar senha<")
+
+LOGIN_HTML = _auth_page()
+SETUP_HTML = _auth_page(setup=True)
 
 DONE_HTML = """<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ROTINA // pronto</title><style>body{background:#0a0a0b;color:#fff;font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
