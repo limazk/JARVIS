@@ -16,21 +16,21 @@ from core.activity import read_status
 
 # Contraste alto e áreas clicáveis maiores para legibilidade em desktops.
 C = {
-    "bg": "#07101b",
-    "panel": "#0c1b2b",
-    "panel_hover": "#11283b",
-    "outline": "#21394c",
-    "cyan": "#49d9f0",
-    "cyan_dark": "#123c4d",
-    "text": "#e7f4ff",
-    "muted": "#a0b7c8",
-    "green": "#4ce4a2",
-    "amber": "#ffcf79",
-    "red": "#f18e9d",
+    "bg": "#000000",
+    "panel": "#080808",
+    "panel_hover": "#141414",
+    "outline": "#222222",
+    "cyan": "#63E9F5",
+    "cyan_dark": "#163138",
+    "text": "#F5F5F7",
+    "muted": "#9A9AA2",
+    "green": "#6EE7AB",
+    "amber": "#FFCB77",
+    "red": "#FF7D91",
 }
-W = 390
-H_SMALL = 286
-H_LARGE = 426
+W = 414
+H_SMALL = 315
+H_LARGE = 465
 LABELS = {
     "iniciando": ("Inicializando", "Preparando os serviços do JARVIS"),
     "aguardando": ("Aguardando “Jarvis”", "Pronto para receber uma chamada"),
@@ -76,6 +76,8 @@ class MiniMonitor:
         self._last_service_check = 0.0
         self._state = "offline"
         self._activity = {}
+        self._state_entered = time.monotonic()
+        self._prior_state = None
 
         self._build()
         self.refresh_status()
@@ -131,7 +133,7 @@ class MiniMonitor:
         title_frame.pack(side="left", padx=(8, 0), pady=8)
         title = self.text(title_frame, "JARVIS", size=15, weight="bold", anchor="w")
         title.pack(anchor="w")
-        subtitle = self.text(title_frame, "MONITOR DE ATIVIDADE", size=8, color="muted", anchor="w")
+        subtitle = self.text(title_frame, "MONITOR EM TEMPO REAL", size=8, color="muted", anchor="w")
         subtitle.pack(anchor="w", pady=(1, 0))
         self._bind_drag(title_frame, title, subtitle, header)
 
@@ -158,19 +160,23 @@ class MiniMonitor:
         self.state_icon = self.text(state_row, "◉", size=16, color="cyan", bg="panel")
         self.state_icon.pack(side="left", padx=(0, 9))
         self.state_label = self.text(
-            state_row, "Aguardando “Jarvis”", size=12, weight="bold",
+            state_row, "Aguardando “Jarvis”", size=14, weight="bold",
             bg="panel", anchor="w"
         )
         self.state_label.pack(side="left", fill="x")
+        self.timer_label = self.text(
+            state_row, "00:00", size=9, color="muted", bg="panel", anchor="e"
+        )
+        self.timer_label.pack(side="right")
         self.description = self.text(
             self.status_card, "Pronto para receber uma chamada",
-            size=9, color="muted", bg="panel", anchor="w",
-            justify="left", wraplength=333
+            size=10, color="muted", bg="panel", anchor="w",
+            justify="left", wraplength=350
         )
         self.description.pack(fill="x", padx=15, pady=(1, 7))
 
         self.wave = tk.Canvas(
-            self.status_card, width=345, height=42, bg=C["panel"],
+            self.status_card, width=370, height=48, bg=C["panel"],
             highlightthickness=0
         )
         self.wave.pack(padx=12, pady=(0, 2))
@@ -195,6 +201,11 @@ class MiniMonitor:
             size=10, anchor="w"
         )
         self.last_state.pack(fill="x", padx=19, pady=(0, 7))
+        self.duration = self.text(
+            self.detail_area, "Tempo na etapa: 00:00", color="muted",
+            size=9, anchor="w"
+        )
+        self.duration.pack(fill="x", padx=19, pady=(0, 7))
         self.updated_at = self.text(
             self.detail_area, "Atualização: —", color="muted",
             size=9, anchor="w"
@@ -207,7 +218,7 @@ class MiniMonitor:
         self.process_id.pack(fill="x", padx=19, pady=(0, 5))
         note = self.text(
             self.detail_area,
-            "Janela somente de leitura. Fechá-la não interrompe o JARVIS.",
+            "A miniaba é independente. Fechar não desliga o JARVIS.",
             size=8, color="muted", anchor="w",
             wraplength=350, justify="left"
         )
@@ -263,22 +274,29 @@ class MiniMonitor:
                 description = LABELS[state][1]
 
         self._activity = activity
+        if state != self._prior_state:
+            self._state_entered = time.monotonic()
+            self._prior_state = state
         self._state = state
+        age = max(0, int(time.monotonic() - self._state_entered))
+        clock = f"{age // 60:02d}:{age % 60:02d}"
+        self.timer_label.configure(text=clock)
+        self.duration.configure(text=f"Tempo na etapa: {clock}")
         label, _ = LABELS[state]
         online_color = "green" if self._service_active else "muted"
         self.connection_dot.configure(fg=C[online_color])
         self.connection_label.configure(
-            text="Assistente ativo" if self._service_active else "Assistente desligado",
+            text="SISTEMA ONLINE" if self._service_active else "SISTEMA OFFLINE",
             fg=C[online_color],
         )
         self.state_icon.configure(
             text="◉" if state in {"ouvindo", "processando", "respondendo"} else "◎",
             fg=C["amber"] if state == "erro" else C["cyan"] if state != "offline" else C["muted"],
         )
-        self.state_label.configure(text=label)
+        self.state_label.configure(text=label, fg=C["text"] if state != "offline" else C["muted"])
         self.description.configure(text=description)
         self.rotina_badge.configure(
-            text="● ROTINA conectada" if self._rotina_active else "○ ROTINA desconectada",
+            text="● ROTINA  ONLINE" if self._rotina_active else "○ ROTINA  OFFLINE",
             fg=C["green"] if self._rotina_active else C["muted"],
         )
         self.last_state.configure(text=f"Etapa atual: {label}")
@@ -296,16 +314,19 @@ class MiniMonitor:
     def animate_wave(self):
         """Representação visual do estado, não um medidor real do microfone."""
         self.wave.delete("all")
+        self.wave.create_line(0, 24, 370, 24, fill=C["outline"], width=1)
         state = self._state
         active = state in {"ouvindo", "processando", "respondendo"}
-        cy = 21
-        for i in range(45):
+        cy = 24
+        for i in range(48):
             phase = self._wave_tick * 0.16
             base = abs(math.sin(i * 0.72 + phase) * math.cos(i * 0.31 - phase / 2))
-            envelope = math.sin((i + 1) / 46 * math.pi)
-            height = 3 + (29 * base * envelope if active else 7 * base * envelope)
-            x = 7 + i * 7.5
-            color = C["cyan"] if active else C["cyan_dark"]
+            envelope = math.sin((i + 1) / 49 * math.pi)
+            height = 3 + (35 * base * envelope if active else 7 * base * envelope)
+            x = 8 + i * 7.45
+            color = C["cyan"] if active else C["muted"]
+            if not active:
+                height = 2 + height * 0.33
             self.wave.create_line(
                 x, cy - height / 2, x, cy + height / 2,
                 fill=color, width=3, capstyle="round"
