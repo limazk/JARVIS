@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="ROTINA">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d1435"/><stop offset="1" stop-color="#07080f"/></linearGradient>
+ <linearGradient id="line" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9cfff"/><stop offset=".45" stop-color="#b87cff"/><stop offset="1" stop-color="#6a38e9"/></linearGradient>
+ <filter id="glow" x="-45%" y="-60%" width="190%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect x="5" y="5" width="246" height="246" rx="55" fill="url(#bg)" stroke="#65518c" stroke-width="3"/>
+<circle cx="128" cy="128" r="99" fill="none" stroke="#7f50ce" stroke-opacity=".2" stroke-width="2"/>
+<path d="M128 128 C97 82 64 78 49 99 C25 135 63 175 95 153 C109 144 117 132 128 128 C148 103 161 84 183 91 C222 106 217 163 179 167 C156 169 143 146 128 128Z" fill="none" stroke="#ad71f8" stroke-opacity=".55" stroke-width="17" filter="url(#glow)"/>
+<path d="M128 128 C97 82 64 78 49 99 C25 135 63 175 95 153 C109 144 117 132 128 128 C148 103 161 84 183 91 C222 106 217 163 179 167 C156 169 143 146 128 128Z" fill="none" stroke="url(#line)" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"/>
+<circle cx="128" cy="128" r="5" fill="#fff3ff"/>
+</svg>
