@@ -60,7 +60,7 @@ class BackgroundRuntime:
                 if not outcome.text:
                     continue
                 if re.search(
-                    r"(?<!\\w)jarvis[\\s,]+(?:pare|parar|stop|chega)(?!\\w)",
+                    r"(?<!\w)jarvis[\s,]+(?:pare|parar|stop|chega)(?!\w)",
                     outcome.text, flags=re.IGNORECASE
                 ):
                     logger.info("Interrupção de voz solicitada pelo usuário.")
