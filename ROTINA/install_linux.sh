@@ -10,7 +10,7 @@ if [[ ! -f "$DIR/.venv/bin/python" ]]; then
   "$PYTHON" -m venv "$DIR/.venv"
 fi
 "$DIR/.venv/bin/python" -m pip install --upgrade pip
-"$DIR/.venv/bin/python" -m pip install "pywebview>=5,<7"
+"$DIR/.venv/bin/python" -m pip install "pywebview>=5,<7" "qtpy>=2,<3" "PySide6>=6,<7"
 
 cat > "$BIN_DIR/rotina-desktop" <<EOF
 #!/usr/bin/env bash
@@ -40,4 +40,4 @@ fi
 
 echo "ROTINA instalado. Abra 'ROTINA' pelo menu de aplicativos."
 echo "Atualização automática: consulta a branch main ao abrir, apenas em checkout Git limpo."
-echo "Se pywebview não abrir, instale dependências GTK/WebKit da distribuição."
+echo "ROTINA usa PySide6/Qt no desktop, sem depender de bindings GTK no venv."
