@@ -200,6 +200,11 @@ footer{margin-top:40px;display:flex;justify-content:space-between;font-size:11px
 (function(){
   const entry=document.getElementById('rtEntry');
   const btn=document.getElementById('rtEnter');
+  const desktopMode=new URLSearchParams(location.search).has('desktop_enter');
+  if(desktopMode){try{sessionStorage.setItem('rt_desktop_entered','1')}catch(e){}}
+  let alreadyEntered=false;
+  try{alreadyEntered=sessionStorage.getItem('rt_desktop_entered')==='1'}catch(e){}
+  if(alreadyEntered){entry.remove();return;}
   function enter(){entry.classList.add('rt-hidden');window.setTimeout(()=>entry.remove(),650)}
   btn.addEventListener('click',enter);
   entry.addEventListener('keydown',e=>{if(e.key==='Escape')enter()});
