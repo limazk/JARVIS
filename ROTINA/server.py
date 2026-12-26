@@ -392,7 +392,7 @@ class Handler(BaseHTTPRequestHandler):
             ck = f"rt_session={tok}; HttpOnly; SameSite=Strict; Path=/; Max-Age={hours * 3600}"
             if self._remote():
                 ck += "; Secure"
-            return self._send(303, b"", "text/html", {"Location": "/", "Set-Cookie": ck})
+            return self._send(303, b"", "text/html", {"Location": "/?desktop_enter=1", "Set-Cookie": ck})
         tries += 1
         FAILS[ip] = [tries, time.time() + 300 if tries >= 5 else 0]
         print(f"[!] senha errada de {ip} ({tries}x)")
